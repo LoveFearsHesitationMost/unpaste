@@ -1,5 +1,4 @@
 import {
-  CodeIcon,
   HouseIcon,
   PlusIcon,
   ShieldCheckIcon,
@@ -7,6 +6,7 @@ import {
   UserIcon
 } from "@phosphor-icons/react"
 import { Link } from "react-router"
+import { BrandMark } from "~/components/brand-mark"
 import { SiteMenu } from "~/components/site-menu"
 import { useLogout } from "~/components/use-logout"
 import { ThemeToggle } from "~/components/theme-toggle"
@@ -37,7 +37,7 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
           className="flex items-center gap-2 font-semibold tracking-tight"
           to="/"
         >
-          <CodeIcon className="size-5" weight="bold" />
+          <BrandMark className="size-5" />
           <span className="font-mono">unpaste</span>
         </Link>
 

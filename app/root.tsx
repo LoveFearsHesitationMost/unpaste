@@ -9,9 +9,10 @@ import {
   useRouteError
 } from "react-router"
 import { ThemeProvider } from "next-themes"
-import { CodeIcon, WarningCircleIcon } from "@phosphor-icons/react"
+import { WarningCircleIcon } from "@phosphor-icons/react"
 import type { Route } from "./+types/root"
 import "./app.css"
+import { BrandMark } from "~/components/brand-mark"
 import { SiteHeader } from "~/components/site-header"
 import { Button } from "~/components/ui/button"
 import {
@@ -38,7 +39,19 @@ export const meta: Route.MetaFunction = () => [
     name: "description",
     content:
       "部署在 Cloudflare Workers 上的极简 pastebin：D1 存储、Shiki 高亮、GitHub 登录。"
-  }
+  },
+  { name: "application-name", content: "unpaste" },
+  { name: "theme-color", content: "#1166d4" }
+]
+
+/**
+ * 站点图标：SVG 优先，ICO 兜底旧浏览器；Apple 与 PWA 图标由 manifest 声明。
+ */
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+  { rel: "manifest", href: "/manifest.webmanifest" }
 ]
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -102,7 +115,7 @@ export function ErrorBoundary() {
             className="flex items-center gap-2 font-semibold tracking-tight"
             to="/"
           >
-            <CodeIcon className="size-5" weight="bold" />
+            <BrandMark className="size-5" />
             <span className="font-mono">unpaste</span>
           </Link>
         </div>

@@ -39,9 +39,7 @@ export const meta: Route.MetaFunction = () => [
     name: "description",
     content:
       "部署在 Cloudflare Workers 上的极简 pastebin：D1 存储、Shiki 高亮、GitHub 登录。"
-  },
-  { name: "application-name", content: "unpaste" },
-  { name: "theme-color", content: "#1166d4" }
+  }
 ]
 
 /**
@@ -60,6 +58,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="application-name" content="unpaste" />
+        <meta name="theme-color" content="#1166d4" />
         <Meta />
         <Links />
       </head>

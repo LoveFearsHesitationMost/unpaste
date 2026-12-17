@@ -1,5 +1,5 @@
 /**
- * 手写的环境变量声明：wrangler types 只能看到 wrangler.jsonc 里的 vars，
+ * 手写的环境变量声明：类型生成只覆盖 cloudflare.config.ts 里的 vars，
  * 看不到 Secrets，因此这里补齐 GitHub OAuth 的机密项。
  *
  * 同时给 Cloudflare.Env（`import { env } from "cloudflare:workers"` 的类型）
@@ -10,7 +10,7 @@
  */
 declare namespace Cloudflare {
   interface Env {
-    /** GitHub OAuth App 的 Client Secret。线上用 `wrangler secret put`，本地写进 .dev.vars。 */
+    /** GitHub OAuth App 的 Client Secret。线上用 `cf deploy --secrets-file`，本地写进 .dev.vars。 */
     GITHUB_CLIENT_SECRET: string
     /** 可选：GitHub 站点地址（自建 GitHub Enterprise 或本地联调时覆盖）。 */
     GITHUB_BASE_URL?: string

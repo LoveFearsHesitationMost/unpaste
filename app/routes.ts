@@ -8,6 +8,7 @@ export default [
   route("auth/github", "routes/auth-github.tsx"),
   route("auth/github/callback", "routes/auth-callback.tsx"),
   route("auth/logout", "routes/auth-logout.tsx"),
+  route("account/delete", "routes/account-delete.tsx"),
 
   // 应用页
   route("new", "routes/snippet-new.tsx"),

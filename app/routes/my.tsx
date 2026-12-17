@@ -1,12 +1,25 @@
 import {
   PencilSimpleIcon,
   PlusIcon,
-  ShieldCheckIcon
+  ShieldCheckIcon,
+  TrashIcon
 } from "@phosphor-icons/react"
-import { Link } from "react-router"
+import { Form, Link } from "react-router"
 import type { Route } from "./+types/my"
 import { ListPagination } from "~/components/list-pagination"
 import { SnippetCard, toSnippetCardData } from "~/components/snippet-card"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger
+} from "~/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar"
 import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
@@ -140,6 +153,51 @@ export default function MySnippets({ loaderData }: Route.ComponentProps) {
 
         <ListPagination basePath="/my" page={page} pageCount={pageCount} />
       </section>
+
+      <Card className="border-destructive/30">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
+          <div className="min-w-0">
+            <h2 className="font-medium text-sm">注销账户</h2>
+            <p className="mt-1 text-muted-foreground text-xs">
+              永久删除本站账户信息和全部 {total} 条
+              snippet，操作不可撤销。GitHub 账号不受影响。
+            </p>
+          </div>
+          <AlertDialog>
+            <AlertDialogTrigger
+              render={<Button size="sm" variant="destructive" />}
+            >
+              <TrashIcon data-icon="inline-start" />
+              注销账户
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogMedia className="text-destructive">
+                  <TrashIcon />
+                </AlertDialogMedia>
+                <AlertDialogTitle>确定要注销账户吗？</AlertDialogTitle>
+                <AlertDialogDescription>
+                  将永久删除你的本站账户、全部 {total} 条 snippet
+                  及其文件内容，并立即退出登录。此操作不可撤销，也无法恢复。你的
+                  GitHub 账号不会被删除。
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>取消</AlertDialogCancel>
+                <Form action="/account/delete" method="post">
+                  <AlertDialogAction
+                    className="w-full"
+                    type="submit"
+                    variant="destructive"
+                  >
+                    确认注销
+                  </AlertDialogAction>
+                </Form>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </CardContent>
+      </Card>
     </div>
   )
 }

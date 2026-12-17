@@ -2,6 +2,7 @@
 build
 .react-router
 .wrangler
+.cloudflare
 drizzle
 worker-configuration.d.ts
 

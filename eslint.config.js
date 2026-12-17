@@ -22,6 +22,7 @@ export default tseslint.config(
     ignores: [
       "build/**",
       ".react-router/**",
+      ".cloudflare/**",
       ".wrangler/**",
       "node_modules/**",
       "public/**",
@@ -41,7 +42,9 @@ export default tseslint.config(
       parserOptions: { ecmaFeatures: { jsx: true } }
     },
     plugins: { react, "react-hooks": reactHooks },
-    settings: { react: { version: "detect" } },
+    // eslint-plugin-react 7.x 的自动探测走 context.getFilename()（ESLint 10 已移除），
+    // 固定声明 React 版本即可绕开这条已废弃的 API。
+    settings: { react: { version: "19.3.1" } },
     rules: {
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,

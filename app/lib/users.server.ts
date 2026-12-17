@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { getDb } from "./db.server"
 import type { GithubProfile } from "./github.server"
-import { users } from "./schema.server"
+import { sessions, snippetFiles, snippets, users } from "./schema.server"
 
 export type UserRow = {
   id: string
@@ -44,4 +44,32 @@ export async function getUserById(id: string): Promise<UserRow | null> {
     .where(eq(users.id, id))
     .get()
   return row ?? null
+}
+
+/**
+ * 注销本站账户：永久删除该用户的全部 snippet（含文件内容）、所有会话和
+ * users 表中的那一行。`db.batch` 在 D1 上是一个事务，任一步失败则整体回滚，
+ * 不会留下“用户没了但 snippet 还在”的中间状态。
+ *
+ * 显式删除 snippet_files 而不依赖 ON DELETE CASCADE：D1 的级联行为取决于
+ * 外键开关，这里不把数据安全押在它上面。
+ */
+export async function deleteUserAccount(userId: string): Promise<void> {
+  const db = getDb()
+  await db.batch([
+    db
+      .delete(snippetFiles)
+      .where(
+        eq(
+          snippetFiles.snippetId,
+          db
+            .select({ id: snippets.id })
+            .from(snippets)
+            .where(eq(snippets.ownerId, userId))
+        )
+      ),
+    db.delete(snippets).where(eq(snippets.ownerId, userId)),
+    db.delete(sessions).where(eq(sessions.userId, userId)),
+    db.delete(users).where(eq(users.id, userId))
+  ])
 }

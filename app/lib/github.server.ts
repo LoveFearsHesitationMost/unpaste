@@ -209,7 +209,8 @@ export async function completeGithubAuthorization(
     )
   } catch (error) {
     throw new Error(
-      `GitHub /user 请求失败：${error instanceof Error ? error.message : String(error)}`
+      `GitHub /user 请求失败：${error instanceof Error ? error.message : String(error)}`,
+      { cause: error }
     )
   }
 

@@ -12,12 +12,14 @@
   本站只负责把 state + code_verifier 存进 D1、并用 cookie 把回调绑定到发起授权的浏览器，state 一次性消费。
 - **权限模型**：公开 snippet 任何人可见；私密 snippet 仅作者本人与全局管理员可见。
   所有无权访问的情形——包括「slug 不存在」——一律返回**同一个 404**，无法用于枚举爆破。
+- **账户注销**：「我的 snippet」页可一键注销，二次确认后永久删除本站账户、
+  全部 snippet 与会话（物理删除，无回收站）；GitHub 账号与授权不受影响。
 - **服务端 Shiki 高亮**：用 JavaScript 正则引擎（无需 WASM），语法与主题按需加载；
   浅色/深色双主题，兼容 kibo-ui 的 CodeBlock 行号与复制按钮。
 - **Markdown 富文本预览**：`.md/.markdown/.mdx/.mdc` 文件可切换「预览 / 源码」，
   使用 react-markdown + remark-gfm（不渲染原始 HTML，天然免疫粘贴内容里的 XSS）。
 - **shadcn/ui（Base UI 预设）+ Phosphor 图标**：Tailwind v4 语义色 + 深浅色主题。
-- ESLint 9 扁平配置（TS + React + Hooks + JSX 规则）与 Prettier 统一代码风格。
+- ESLint 10 扁平配置（TS + React + Hooks + JSX 规则）与 Prettier 统一代码风格。
 
 ## 技术栈
 
@@ -25,7 +27,7 @@
 | ------------ | ------------------------------------------------------------------------------------------------------------- |
 | 运行时       | Cloudflare Workers（`workers/app.ts` 为入口，`observability` 已开启）                                         |
 | 框架         | React Router v8 framework mode（`ssr: true`），Vite 8 + `@cloudflare/vite-plugin`                             |
-| 数据库 / ORM | Cloudflare D1 + Drizzle ORM（`drizzle-kit` 生成迁移，`wrangler` 执行）                                        |
+| 数据库 / ORM | Cloudflare D1 + Drizzle ORM（`drizzle-kit` 生成迁移，`cf d1 migrations apply` 执行）                          |
 | 鉴权         | GitHub OAuth（openid-client 6；GitHub 不是 OIDC Provider，故手工提供端点元数据）+ D1 会话表 + HttpOnly cookie |
 | 时间处理     | date-fns 4 + `@date-fns/utc`（中文 locale；服务端计算并格式化，杜绝 hydration 漂移）                          |
 | UI           | Tailwind CSS v4、shadcn/ui（`base-lyra` 预设 = Base UI + Phosphor 图标）、code-block（源自 kibo-ui）          |
@@ -46,6 +48,7 @@ app/
     auth-github.tsx         OAuth 起点（生成 state/PKCE，302 到 GitHub）
     auth-callback.tsx       OAuth 回调（换 token、拉资料、建会话）
     auth-logout.tsx         退出登录（销毁 D1 中的会话）
+    account-delete.tsx      注销账户（永久删除用户、会话与全部 snippet）
     snippet-new.tsx         新建
     snippet.tsx             详情：高亮 + Markdown 预览 + 管理入口
     snippet-edit.tsx        编辑
@@ -81,7 +84,7 @@ workers/
 
 ```bash
 npm install
-npm run db:migrate:local     # 建表（本地 .wrangler/state 中的 D1）
+npm run db:migrate:local     # 建表（本地 .cloudflare/state 中的 D1）
 npm run dev                  # http://localhost:5173
 ```
 
@@ -98,12 +101,14 @@ npm run dev                  # http://localhost:5173
    GITHUB_CLIENT_SECRET=你的 Client Secret
    ```
 
-   线上用密钥存储：
+   线上用密钥存储。`cf` 用 secrets 文件随部署上传（文件不要进版本库）：
 
    ```bash
-   wrangler secret put GITHUB_CLIENT_SECRET
-   # GITHUB_CLIENT_ID 不是机密，填在 wrangler.jsonc 的 vars.GITHUB_CLIENT_ID
+   # .secrets.json: { "GITHUB_CLIENT_SECRET": "你的 Client Secret" }
+   cf deploy --secrets-file .secrets.json
    ```
+
+   `GITHUB_CLIENT_ID` 不是机密，直接写在 `cloudflare.config.ts` 的 `worker.env` 里。
 
 3. 需要自建 GitHub Enterprise 或做本地联调时，可用
    `GITHUB_BASE_URL` / `GITHUB_API_BASE_URL` 覆盖 OAuth 与 API 端点。
@@ -132,12 +137,12 @@ GitHub 的 token 端点在**出错时也返回 HTTP 200**，错误写在 JSON bo
 
 常见 `reason` 与对策：
 
-| reason                         | 含义                                           | 对策                                                                                                                                                                                  |
-| ------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `incorrect_client_credentials` | `GITHUB_CLIENT_SECRET` 与 OAuth App 上的不一致 | 重新复制 Secret；注意**不要把引号或换行一起塞进去**（用 `echo` 管道喂给 `wrangler secret put` 时，引号会成为密钥的一部分），改完再执行一次 `wrangler secret put GITHUB_CLIENT_SECRET` |
-| `redirect_uri_mismatch`        | 当前域名没登记                                 | 用哪个域名访问就要把该域名的 `/auth/github/callback` 填进 OAuth App                                                                                                                   |
-| `bad_verification_code`        | 授权码过期/重复使用                            | 重新发起登录                                                                                                                                                                          |
-| `unverified_user_email`        | GitHub 账号未验证主邮箱                        | 去 GitHub 验证邮箱                                                                                                                                                                    |
+| reason                         | 含义                                           | 对策                                                                                                                                         |
+| ------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `incorrect_client_credentials` | `GITHUB_CLIENT_SECRET` 与 OAuth App 上的不一致 | 重新复制 Secret；注意**不要把引号或换行一起塞进去**（密钥文件里的引号会成为密钥的一部分），改完重新 `cf deploy --secrets-file .secrets.json` |
+| `redirect_uri_mismatch`        | 当前域名没登记                                 | 用哪个域名访问就要把该域名的 `/auth/github/callback` 填进 OAuth App                                                                          |
+| `bad_verification_code`        | 授权码过期/重复使用                            | 重新发起登录                                                                                                                                 |
+| `unverified_user_email`        | GitHub 账号未验证主邮箱                        | 去 GitHub 验证邮箱                                                                                                                           |
 
 未配置 Client ID 时，登录页会直接给出上述配置提示，不会 500。
 
@@ -155,9 +160,9 @@ export const ADMIN_GITHUB_ID = "12345678" // GitHub 数字账号 ID，不是用�
 ## 部署
 
 ```bash
-npm run db:create                 # wrangler d1 create unpaste-db，把输出的 database_id 填进 wrangler.jsonc
+npm run db:create                 # cf d1 create --name unpaste-db，把输出的 database_id 填进 cloudflare.config.ts
 npm run db:migrate:remote         # 在线上 D1 执行迁移
-wrangler secret put GITHUB_CLIENT_SECRET
+cf deploy --secrets-file .secrets.json   # 上传 GITHUB_CLIENT_SECRET（首次）
 npm run deploy                    # 构建并发布 Worker
 ```
 
@@ -165,22 +170,17 @@ npm run deploy                    # 构建并发布 Worker
 
 ### 两个部署坑（踩过）
 
-1. **必须用 `npm run deploy`（即不带 `-c` 的 `wrangler deploy`）**。静态资源不在
-   `wrangler.jsonc` 里，而是由 `@cloudflare/vite-plugin` 构建时写进
-   `.wrangler/deploy/config.json` → `build/server/wrangler.json`（含
-   `main: index.js` 与 `assets: ../client`）；`wrangler deploy` 会自动读取它。
-   若显式传 `-c wrangler.jsonc`，会直接编译 `workers/app.ts` 并因无法解析
-   `virtual:react-router/server-build` 而失败——退一万步就算成功，也没有
-   `assets` 绑定，届时 `/assets/*.js` 全部落到 Worker 上并报
-   `No route matches URL "/assets/..."`（页面白屏、但 HTML 却是好的）。
+1. **Vite plugin v2 不再认 `wrangler.jsonc`**，配置一律读 `cloudflare.config.ts`；
+   `wrangler deploy` 也不再能部署 Vite 构建产物，请用 `npm run deploy`（即
+   `cf deploy`），它会构建并发布结构化 Build Output 到 `.cloudflare/output`。
 2. **不要在构建过程中部署**。SSR 出来的 HTML 与同一次构建产出的客户端资源名是
-   一一对应的，若部署时 `build/` 正处于半新半旧状态，就会出现 HTML 引用
+   一一对应的，若部署时产物正处于半新半旧状态，就会出现 HTML 引用
    `entry.client-XXXX.js` 而资源目录里没有该文件的 404 连发。发布前请确认
    `npm run build` 已完整结束。
 
 **远端 D1 不做迁移就会 500**：`/` 首页执行 `select count(*) ... from snippets`
 时报 `no such table: snippets`，Worker 返回 500——迁移是手动步骤，别忘了
-`npm run db:migrate:remote`（`wrangler d1 migrations list DB --remote` 可查待应用项）。
+`npm run db:migrate:remote`（`cf d1 migrations apply <database_id> --dir drizzle --dry-run` 可查待应用项）。
 
 ## 数据模型
 
@@ -207,16 +207,16 @@ npm run deploy                    # 构建并发布 Worker
 
 ## 开发脚本
 
-| 命令                                             | 说明                                              |
-| ------------------------------------------------ | ------------------------------------------------- |
-| `npm run dev`                                    | 本地开发（workerd + 本地 D1）                     |
-| `npm run build`                                  | 生产构建                                          |
-| `npm run deploy`                                 | 构建并部署到 Workers                              |
-| `npm run typecheck`                              | `wrangler types` + `react-router typegen` + `tsc` |
-| `npm run lint` / `lint:fix`                      | ESLint（扁平配置，TS + React + Hooks + JSX）      |
-| `npm run format`                                 | Prettier（双引号、无分号、80 列、无尾随逗号）     |
-| `npm run db:generate`                            | 依据 schema 生成迁移 SQL                          |
-| `npm run db:migrate:local` / `db:migrate:remote` | 应用迁移                                          |
+| 命令                                             | 说明                                                |
+| ------------------------------------------------ | --------------------------------------------------- |
+| `npm run dev`                                    | 本地开发（workerd + 本地 D1）                       |
+| `npm run build`                                  | 生产构建                                            |
+| `npm run deploy`                                 | 构建并部署到 Workers                                |
+| `npm run typecheck`                              | `cf workers types` + `react-router typegen` + `tsc` |
+| `npm run lint` / `lint:fix`                      | ESLint（扁平配置，TS + React + Hooks + JSX）        |
+| `npm run format`                                 | Prettier（双引号、无分号、80 列、无尾随逗号）       |
+| `npm run db:generate`                            | 依据 schema 生成迁移 SQL                            |
+| `npm run db:migrate:local` / `db:migrate:remote` | 应用迁移                                            |
 
 ## 设计取舍
 

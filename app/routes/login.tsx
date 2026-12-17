@@ -74,7 +74,7 @@ const errorMessages: Record<string, string> = {
 /** GitHub 明确拒绝时的 error 代码 → 可操作的排查提示。 */
 const failureReasons: Record<string, string> = {
   incorrect_client_credentials:
-    "Worker 里的 GITHUB_CLIENT_SECRET 与 GitHub OAuth App 上的不一致。请重新复制 Secret，执行 wrangler secret put GITHUB_CLIENT_SECRET 后再试。",
+    "Worker 里的 GITHUB_CLIENT_SECRET 与 GitHub OAuth App 上的不一致。请重新复制 Secret，改完 .secrets.json 后重新 cf deploy --secrets-file .secrets.json。",
   redirect_uri_mismatch:
     "回调地址与 OAuth App 中登记的不一致。请确认本次是用 unpaste.uqs.me 还是 workers.dev 域名访问，并把该域名的 /auth/github/callback 填进 GitHub 的 Redirect URIs。",
   bad_verification_code: "授权码已过期或被重复使用，请重新发起登录。",
@@ -153,11 +153,10 @@ export default function Login({ loaderData }: Route.ComponentProps) {
               <WarningCircleIcon />
               <AlertTitle>尚未配置 GitHub OAuth</AlertTitle>
               <AlertDescription>
-                请在 <code>wrangler.jsonc</code> 的{" "}
-                <code>vars.GITHUB_CLIENT_ID</code> 中填写 Client ID，并执行{" "}
-                <code>wrangler secret put GITHUB_CLIENT_SECRET</code> 设置
-                Client Secret。GitHub OAuth App 的回调地址填{" "}
-                <code>{`<站点>${CALLBACK_PATH}`}</code>。
+                请在 <code>cloudflare.config.ts</code> 的{" "}
+                <code>worker.env.GITHUB_CLIENT_ID</code> 中填写 Client ID，并用{" "}
+                <code>cf deploy --secrets-file</code> 上传 Client Secret。GitHub
+                OAuth App 的回调地址填 <code>{`<站点>${CALLBACK_PATH}`}</code>。
               </AlertDescription>
             </Alert>
           ) : null}

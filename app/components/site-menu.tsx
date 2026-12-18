@@ -41,8 +41,8 @@ export function SiteMenu({ user }: { user: SessionUser | null }) {
           <Button
             aria-label="打开菜单"
             className="ml-auto md:hidden"
-            size="icon-sm"
-            variant="ghost"
+            size="icon"
+            variant="secondary"
           />
         }
       >
@@ -51,7 +51,7 @@ export function SiteMenu({ user }: { user: SessionUser | null }) {
       <SheetContent side="right">
         {/* 可见标题与右上角关闭按钮同排，正文才不会被关闭按钮压住。 */}
         <SheetHeader>
-          <SheetTitle className="sr-only">菜单</SheetTitle>
+          <SheetTitle>菜单</SheetTitle>
           <SheetDescription className="sr-only">
             站点导航、主题与账号操作
           </SheetDescription>
@@ -59,7 +59,7 @@ export function SiteMenu({ user }: { user: SessionUser | null }) {
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           {user ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 rounded-xl bg-secondary p-4 text-secondary-foreground">
               <Avatar>
                 {user.avatarUrl && (
                   <AvatarImage alt={user.login} src={user.avatarUrl} />
@@ -69,18 +69,20 @@ export function SiteMenu({ user }: { user: SessionUser | null }) {
                 </AvatarFallback>
               </Avatar>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-medium">
+                <span className="truncate text-sm font-semibold text-secondary-foreground">
                   {user.name ?? user.login}
                 </span>
-                <span className="text-muted-foreground truncate text-xs">
+                <span className="truncate text-xs text-secondary-foreground/80">
                   @{user.login}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="px-1">
-              <div className="text-lg font-medium font-mono">unpaste</div>
-              <p>CloudFlare Workers 原生的 pastebin 服务，简洁、公益、现代</p>
+            <div className="rounded-xl bg-secondary p-4 text-secondary-foreground">
+              <div className="font-heading text-xl font-extrabold tracking-tight">
+                unpaste
+              </div>
+              <p className="mt-1 text-sm">用一条链接分享代码或文本。</p>
             </div>
           )}
 

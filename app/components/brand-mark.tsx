@@ -1,5 +1,5 @@
 /**
- * 品牌标：蓝底圆角方块 + 白色 clipboard-check。
+ * 品牌标：天蓝底圆角方块 + 深蓝色 clipboard-check。
  * 与 public/favicon.svg、PWA 图标同源，改这里要同步重新生成位图图标。
  */
 export function BrandMark({ className }: { className?: string }) {
@@ -10,10 +10,10 @@ export function BrandMark({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect fill="#1166d4" height="24" rx="5.25" width="24" />
+      <rect fill="var(--primary)" height="24" rx="5.25" width="24" />
       <g
         fill="none"
-        stroke="#fff"
+        stroke="var(--primary-foreground)"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="2.75"

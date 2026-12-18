@@ -151,7 +151,10 @@ export const CodeBlock = ({
   return (
     <CodeBlockContext.Provider value={{ value, onValueChange, data }}>
       <div
-        className={cn("size-full overflow-hidden rounded-md border", className)}
+        className={cn(
+          "size-full overflow-hidden rounded-2xl border-0 bg-card",
+          className
+        )}
         {...props}
       />
     </CodeBlockContext.Provider>
@@ -166,7 +169,7 @@ export const CodeBlockHeader = ({
 }: CodeBlockHeaderProps) => (
   <div
     className={cn(
-      "flex flex-row items-center gap-1 border-b bg-secondary p-1",
+        "flex min-w-0 flex-row flex-wrap items-center gap-1 bg-secondary px-2 py-1.5 text-secondary-foreground",
       className
     )}
     {...props}
@@ -189,7 +192,7 @@ export const CodeBlockFiles = ({
 
   return (
     <div
-      className={cn("flex grow flex-row items-center gap-2", className)}
+      className={cn("flex min-w-40 flex-1 flex-row items-center gap-2", className)}
       {...props}
     >
       {data.map((item) => (
@@ -234,7 +237,7 @@ export const CodeBlockFilename = ({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 px-3 py-1.5 text-muted-foreground text-xs",
+        "flex min-w-0 items-center gap-2 px-3 py-1.5 text-muted-foreground text-xs",
         className
       )}
       {...props}
@@ -246,7 +249,9 @@ export const CodeBlockFilename = ({
       ) : (
         <CodeIcon className={filenameIconClassName} />
       )}
-      <span className="flex-1 truncate">{children}</span>
+      <span className="flex-1 truncate font-medium text-foreground">
+        {children}
+      </span>
     </div>
   )
 }
@@ -293,7 +298,7 @@ export const CodeBlockCopyButton = ({
   return (
     <Button
       aria-label={isCopied ? "已复制" : "复制代码"}
-      className={cn("shrink-0", className)}
+      className={cn("shrink-0 hover:bg-card", className)}
       onClick={copyToClipboard}
       size="icon"
       variant="ghost"

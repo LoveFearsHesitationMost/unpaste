@@ -115,7 +115,7 @@ export function SnippetEditor({
   const filesError = errors?.files
 
   return (
-    <Form method="post" className="flex flex-col gap-8">
+    <Form method="post" className="flex flex-col gap-6">
       <FieldGroup className="gap-6">
         <Field data-invalid={titleError ? true : undefined}>
           <div className="flex items-center justify-between gap-2">
@@ -179,7 +179,7 @@ export function SnippetEditor({
             const contentError = errors?.[`content-${index}`]
 
             return (
-              <Card key={file.key} size="sm">
+              <Card key={file.key}>
                 <CardHeader>
                   <CardTitle>文件 {index + 1}</CardTitle>
                   <CardAction>
@@ -195,7 +195,7 @@ export function SnippetEditor({
                     </Button>
                   </CardAction>
                 </CardHeader>
-                <CardContent className="flex flex-col gap-4">
+                <CardContent className="flex flex-col gap-5">
                   {/* filename 必须渲染在 content 之前：服务端按 getAll 的下标配对 */}
                   <Field data-invalid={filenameError ? true : undefined}>
                     <FieldLabel htmlFor={`filename-${index}`}>
@@ -246,7 +246,7 @@ export function SnippetEditor({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={addFile}
             disabled={!canAddFile}
@@ -272,7 +272,7 @@ export function SnippetEditor({
       </FieldSet>
 
       <div className="flex items-center justify-end">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} size="lg">
           {isSubmitting ? (
             <CircleNotchIcon
               data-icon="inline-start"

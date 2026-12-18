@@ -13,7 +13,7 @@ type MarkdownPreviewProps = {
  */
 export function MarkdownPreview({ children }: MarkdownPreviewProps) {
   return (
-    <div className="prose prose-neutral dark:prose-invert max-w-none">
+    <div       className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-heading prose-a:text-accent-foreground prose-a:font-medium prose-a:underline-offset-4 prose-code:rounded-md prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none prose-pre:overflow-x-auto prose-pre:rounded-2xl prose-pre:bg-muted prose-pre:text-foreground [&_pre_code]:rounded-none [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit">
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={{

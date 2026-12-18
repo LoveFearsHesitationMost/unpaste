@@ -64,8 +64,10 @@ export default function EditSnippet({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-semibold text-xl tracking-tight">编辑 snippet</h1>
-          <p className="mt-1 font-mono text-muted-foreground text-xs">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            编辑 snippet
+          </h1>
+          <p className="mt-2 font-mono text-muted-foreground text-sm">
             /s/{snippet.slug}
           </p>
         </div>

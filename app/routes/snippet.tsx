@@ -110,10 +110,10 @@ export default function SnippetPage({ loaderData }: Route.ComponentProps) {
       <header className="@container/snippet-header">
         <div className="flex flex-col gap-3 @4xl/snippet-header:flex-row @4xl/snippet-header:items-start @4xl/snippet-header:justify-between">
           <div className="min-w-0 @4xl/snippet-header:flex-1">
-            <h1 className="font-semibold text-xl tracking-tight">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
               {snippet.title ?? "未命名 snippet"}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground text-xs">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground text-sm">
               <VisibilityBadge visibility={snippet.visibility} />
               <span className="inline-flex items-center gap-1.5">
                 <Avatar size="sm">

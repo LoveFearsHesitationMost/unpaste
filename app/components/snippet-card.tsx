@@ -73,33 +73,40 @@ export function SnippetCard({
   actions
 }: SnippetCardProps) {
   return (
-    <Card className="gap-0 py-0 transition-colors hover:border-ring/60">
-      <CardHeader className="gap-2 py-4">
-        <div className="flex items-start gap-3">
+    <Card className="relative gap-3 py-4 transition-colors hover:bg-secondary/60 focus-within:ring-2 focus-within:ring-ring sm:py-5">
+      <CardHeader>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-accent-foreground sm:flex">
+            <FileCodeIcon size={24} weight="duotone" />
+          </div>
           <div className="min-w-0 flex-1">
             <Link
-              className="line-clamp-1 font-medium text-base hover:underline"
+              className="block truncate font-heading text-base font-bold after:absolute after:inset-0 after:rounded-2xl hover:text-accent-foreground focus-visible:outline-none sm:text-lg"
               to={`/s/${snippet.slug}`}
             >
               {snippet.title ?? "未命名 snippet"}
             </Link>
-            <div className="mt-1 line-clamp-1 font-mono text-muted-foreground text-xs">
+            <div className="mt-0.5 truncate font-mono text-muted-foreground text-xs">
               /s/{snippet.slug}
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">{actions}</div>
+          {actions && (
+            <div className="relative flex shrink-0 items-center gap-2 focus-within:z-10 hover:z-10">
+              {actions}
+            </div>
+          )}
         </div>
       </CardHeader>
-      <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4 text-muted-foreground text-xs">
+      <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground text-xs sm:ml-15 sm:text-sm">
         {showVisibility && <VisibilityBadge visibility={snippet.visibility} />}
         <span className="inline-flex items-center gap-1">
-          <FileCodeIcon className="size-3.5" />
+          <FileCodeIcon className="size-4 sm:hidden" />
           {snippet.fileCount} 个文件
         </span>
         <span>{formatBytes(snippet.totalSize)}</span>
         <span>更新于 {snippet.updatedAtLabel}</span>
         {showOwner && (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex min-w-0 items-center gap-1.5 sm:ml-auto">
             <Avatar size="sm">
               {snippet.ownerAvatarUrl && (
                 <AvatarImage
@@ -111,7 +118,7 @@ export function SnippetCard({
                 {snippet.ownerLogin.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            @{snippet.ownerLogin}
+            <span className="truncate">@{snippet.ownerLogin}</span>
           </span>
         )}
       </CardContent>

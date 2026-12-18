@@ -18,7 +18,7 @@ export function CopyLinkButton({ label = "复制链接" }: { label?: string }) {
         })
       }}
       size="sm"
-      variant="outline"
+      variant="default"
     >
       {copied ? (
         <CheckIcon data-icon="inline-start" />

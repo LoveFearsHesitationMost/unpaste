@@ -15,7 +15,7 @@ export function ListPagination({
   if (pageCount <= 1) return null
 
   return (
-    <div className="flex items-center justify-between pt-2">
+    <div className="flex items-center justify-between gap-3 pt-2">
       {page > 1 ? (
         <Button
           nativeButton={false}
@@ -33,7 +33,7 @@ export function ListPagination({
         </Button>
       )}
 
-      <span className="text-muted-foreground text-xs">
+      <span className="rounded-full bg-muted px-3 py-1.5 font-medium text-muted-foreground text-xs tabular-nums">
         第 {page} / {pageCount} 页
       </span>
 

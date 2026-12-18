@@ -11,16 +11,7 @@ import { ButtonGroup } from "~/components/ui/button-group"
  * “跟随系统”不是日夜二选一的中间态，而是把控制权交回操作系统——
  * next-themes 会随 prefers-color-scheme 实时改变实际配色。
  *
- * horizontal（header 里）参考 kibo-ui 的 ButtonGroup 导航模式
- * （patterns/button-group/navigation/button-group-navigation-2）：
- * ButtonGroup 包一组纯图标 Button，选中项靠 variant 区分（default / outline），
- * 用 aria-pressed 保留切换按钮语义，外层 role="group" 提供分组语义。
- *
- * vertical（移动端 Sheet 里）是「列表」而非分段控件：ButtonGroup 的 vertical
- * 变体会把相邻按钮拼起来（去圆角、去边框），和一行一项的语义不符，所以直接
- * 用 flex 列 + 独立 Button（默认 ghost、选中 default），按钮带上文字标签。
- * 尺寸用 lg（h-9）而不是 icon-sm：icon-sm 是固定 size-7，与 w-full 属于不同
- * 的合并组，两个类都会被保留，最终宽度只能听凭 Tailwind 输出顺序。
+ * 桌面用圆形分段按钮，移动端 Sheet 逐行展示图标与标签。
  *
  * mounted 守卫不可省：next-themes 在浏览器首次渲染时就能同步读出 localStorage
  * 里的主题，而服务端渲染只能得到 undefined。若直接用它决定 variant / aria-pressed，
@@ -81,7 +72,7 @@ export function ThemeToggle({
           onClick={() => setTheme(value)}
           size="icon-sm"
           title={label}
-          variant={isSelected(value) ? "default" : "outline"}
+          variant={isSelected(value) ? "default" : "ghost"}
         >
           <Icon />
         </Button>

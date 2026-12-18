@@ -29,13 +29,15 @@ export async function action({ context, request }: Route.ActionArgs) {
 export default function NewSnippet({ actionData }: Route.ComponentProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-semibold text-xl tracking-tight">新建 snippet</h1>
-        <p className="mt-1 text-muted-foreground text-sm">
+      <header className="px-1 pt-3">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          新建 snippet
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           保存后会生成一个随机 slug 链接。私密 snippet
           只有你自己和管理员能打开。
         </p>
-      </div>
+      </header>
       <SnippetEditor errors={actionData?.errors} submitLabel="创建" />
     </div>
   )

@@ -68,7 +68,7 @@ export default function MySnippets({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
+      <Card className="bg-secondary text-secondary-foreground">
         <CardContent className="flex flex-wrap items-center gap-4 py-5">
           <Avatar size="lg">
             {user.avatarUrl && (
@@ -80,8 +80,10 @@ export default function MySnippets({ loaderData }: Route.ComponentProps) {
           </Avatar>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{user.name ?? user.login}</span>
-              <span className="text-muted-foreground text-sm">
+              <span className="min-w-0 max-w-full font-heading text-lg font-bold wrap-anywhere">
+                {user.name ?? user.login}
+              </span>
+              <span className="min-w-0 text-muted-foreground text-sm wrap-anywhere">
                 @{user.login}
               </span>
               {user.isAdmin && (
@@ -102,8 +104,10 @@ export default function MySnippets({ loaderData }: Route.ComponentProps) {
         </CardContent>
       </Card>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-sm">我创建的 snippet</h2>
+      <section className="flex flex-col gap-4">
+        <h2 className="px-1 text-lg tracking-tight sm:text-xl">
+          我创建的 snippet
+        </h2>
 
         {items.length === 0 ? (
           <Empty>
@@ -154,7 +158,7 @@ export default function MySnippets({ loaderData }: Route.ComponentProps) {
         <ListPagination basePath="/my" page={page} pageCount={pageCount} />
       </section>
 
-      <Card className="border-destructive/30">
+      <Card className="bg-destructive/5">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
           <div className="min-w-0">
             <h2 className="font-medium text-sm">注销账户</h2>

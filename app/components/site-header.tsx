@@ -31,17 +31,20 @@ import type { SessionUser } from "~/context"
  */
 export function SiteHeader({ user }: { user: SessionUser | null }) {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2 px-4">
+    <header className="sticky top-0 z-40 bg-background">
+      <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-2 px-4 sm:h-20 sm:px-6">
         <Link
-          className="flex items-center gap-2 font-semibold tracking-tight"
+          className="flex items-center gap-2.5 font-heading text-2xl font-extrabold tracking-tight"
           to="/"
         >
-          <BrandMark className="size-5" />
-          <span className="font-mono">unpaste</span>
+          <BrandMark className="size-9" />
+          unpaste
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 md:flex">
+        <nav
+          aria-label="站点导航"
+          className="ml-auto hidden items-center gap-2 md:flex"
+        >
           <Button
             nativeButton={false}
             render={<Link to="/" />}
@@ -69,6 +72,7 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
                 size="sm"
                 variant="ghost"
               >
+                <UserIcon data-icon="inline-start" />
                 我的
               </Button>
               {user.isAdmin && (

@@ -41,8 +41,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-semibold text-xl tracking-tight">全局管理</h1>
-        <p className="mt-1 text-muted-foreground text-sm">
+        <h1 className="px-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          全局管理
+        </h1>
+        <p className="mt-2 px-1 text-muted-foreground text-sm">
           只有 app/config.ts 中 ADMIN_GITHUB_ID 指定的 GitHub
           账号能看到这个页面。
         </p>
@@ -56,7 +58,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </AlertDescription>
       </Alert>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {items.map((snippet) => (
           <SnippetCard
             actions={

@@ -75,14 +75,15 @@ export function SnippetViewer({
   return (
     <Tabs value={activeFile.filename} onValueChange={handleFileChange}>
       {files.length > 1 ? (
-        <TabsList className="w-full min-h-8 justify-start overflow-x-auto overflow-y-hidden">
+        <TabsList className="group-data-horizontal/tabs:h-11 w-full justify-start gap-1 overflow-x-auto overflow-y-hidden rounded-full bg-muted p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {files.map((file) => (
             <TabsTrigger
               key={file.filename}
               value={file.filename}
-              className="flex-none"
+              className="max-w-40 min-w-0 flex-none sm:max-w-56"
+              title={file.filename}
             >
-              {file.filename}
+              <span className="min-w-0 truncate">{file.filename}</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -97,11 +98,11 @@ export function SnippetViewer({
               </CodeBlockFilename>
             )}
           </CodeBlockFiles>
-          <Badge variant="outline">{activeFile.language}</Badge>
+          <Badge variant="secondary">{activeFile.language}</Badge>
           {activeFile.isMarkdown ? (
             <>
               <Button
-                variant={mode === "preview" ? "secondary" : "ghost"}
+                variant={mode === "preview" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setMode("preview")}
               >
@@ -109,7 +110,7 @@ export function SnippetViewer({
                 预览
               </Button>
               <Button
-                variant={mode === "source" ? "secondary" : "ghost"}
+                variant={mode === "source" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setMode("source")}
               >
@@ -122,7 +123,7 @@ export function SnippetViewer({
         </CodeBlockHeader>
 
         {showMarkdownPreview ? (
-          <div className="p-4">
+          <div className="p-5 sm:p-7">
             <MarkdownPreview>{activeFile.code}</MarkdownPreview>
           </div>
         ) : (

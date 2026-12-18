@@ -59,7 +59,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="application-name" content="unpaste" />
-        <meta name="theme-color" content="#1166d4" />
+        <meta name="theme-color" content="#8ac6ff" />
         <Meta />
         <Links />
       </head>
@@ -87,10 +87,10 @@ export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8 sm:px-6 sm:pt-5">
         <Outlet />
       </main>
-      <footer className="border-t py-6 text-center text-muted-foreground text-xs">
+      <footer className="px-4 py-6 text-center text-xs leading-6 text-balance text-muted-foreground">
         unpaste · React Router v8 on Cloudflare Workers · D1 + Drizzle · Shiki
       </footer>
     </div>
@@ -109,14 +109,14 @@ export function ErrorBoundary() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center px-4">
+      <header>
+        <div className="mx-auto flex h-16 w-full max-w-5xl items-center px-4 sm:h-20 sm:px-6">
           <Link
-            className="flex items-center gap-2 font-semibold tracking-tight"
+            className="flex items-center gap-2.5 font-heading text-2xl font-extrabold tracking-tight"
             to="/"
           >
-            <BrandMark className="size-5" />
-            <span className="font-mono">unpaste</span>
+            <BrandMark className="size-9" />
+            unpaste
           </Link>
         </div>
       </header>

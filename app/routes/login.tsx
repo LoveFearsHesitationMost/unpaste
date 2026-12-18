@@ -23,7 +23,7 @@ import { MAX_FILE_LENGTH, MAX_FILES_PER_SNIPPET } from "~/lib/validation"
 const CALLBACK_PATH = "/auth/github/callback"
 
 /**
- * 背景动画基于 WebGL，服务端毫无意义：`three` + `postprocessing` 约 600 KB，
+ * 背景动画基于 WebGL，服务端无意义：`three` + `postprocessing` 约 600 KB，
  * 走 `.client` 模块 + 动态 import，既不进 Worker 包，也不压登录页首屏 chunk，
  * 等客户端挂载后再拉取。
  */
@@ -42,9 +42,10 @@ function PixelBlastBackground() {
     <div className="absolute inset-0">
       <Suspense fallback={null}>
         <PixelBlast
+          className="opacity-70 dark:opacity-35 motion-reduce:hidden"
           variant="circle"
           pixelSize={6}
-          color="#2c7ee8"
+          color="#8ac6ff"
           patternScale={3}
           patternDensity={1.2}
           pixelSizeJitter={0.5}
@@ -112,10 +113,10 @@ export default function Login({ loaderData }: Route.ComponentProps) {
   return (
     <main className="relative flex min-h-[75vh] items-center justify-center overflow-hidden p-4">
       <PixelBlastBackground />
-      <Card className="relative z-10 w-full max-w-sm text-center">
+      <Card className="relative z-10 w-full max-w-md gap-5 p-2 text-center">
         <CardHeader>
-          <SignInIcon className="mx-auto" size={32} />
-          <CardTitle className="text-lg font-semibold">登录</CardTitle>
+          <SignInIcon className="mx-auto size-14 rounded-xl bg-primary p-3 text-primary-foreground" />
+          <CardTitle className="text-2xl">登录</CardTitle>
           <CardDescription>
             <ul>
               <li>使用 GitHub 登录来创建和管理自己的 snippet</li>
@@ -129,6 +130,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
         <CardContent className="flex flex-col gap-4">
           <Button
             className="w-full"
+            size="lg"
             nativeButton={false}
             render={
               <a
